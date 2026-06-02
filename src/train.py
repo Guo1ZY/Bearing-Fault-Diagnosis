@@ -257,9 +257,13 @@ def main(args):
     num_classes = cfg["data"]["num_classes"]
     noise_snr = args.noise_snr if hasattr(args, "noise_snr") else None
 
-    # Output paths: include seed suffix only when non-default seed is used
+    # Output paths: include severity/seed suffixes when explicitly varied.
+    # This prevents CWRU severity runs from overwriting the default 0.007-inch results.
+    severity_suffix = ""
+    if args.severity is not None:
+        severity_suffix = f"_sev{args.severity.replace('.', '')}"
     seed_suffix = f"_s{seed}" if args.seed is not None else ""
-    run_name = f"{args.model}_{args.model_variant}_{args.loss_variant}_{exp_name}{seed_suffix}"
+    run_name = f"{args.model}_{args.model_variant}_{args.loss_variant}_{exp_name}{severity_suffix}{seed_suffix}"
     log_path = os.path.join(cfg["output"]["log_dir"], f"{run_name}.log")
     ckpt_best = os.path.join(cfg["output"]["results_dir"], "checkpoints",
                               f"{run_name}_best.pt")

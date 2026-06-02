@@ -115,11 +115,19 @@ def download_cwru(data_dir: str):
             print(f"         Please download manually from {url}")
 
 
-def _extract_de_signal(mat_data: dict) -> np.ndarray:
+def _extract_de_signal(mat_data: dict, preferred_id: Optional[str] = None) -> np.ndarray:
     """
     Extract the Drive End (DE) accelerometer channel from a loaded .mat dict.
     Handles variable naming differences across CWRU files.
     """
+    if preferred_id is not None:
+        preferred_keys = [f"X{preferred_id}_DE_time"]
+        if preferred_id.isdigit():
+            preferred_keys.append(f"X{int(preferred_id):03d}_DE_time")
+        for preferred_key in preferred_keys:
+            if preferred_key in mat_data:
+                return mat_data[preferred_key].flatten().astype(np.float64)
+
     for key in mat_data:
         if "DE_time" in key and not key.startswith("__"):
             signal = mat_data[key].flatten().astype(np.float64)
@@ -154,7 +162,7 @@ def load_cwru_raw(data_dir: str, window_size: int = 1024, stride: int = 1024,
             continue
 
         mat = scipy.io.loadmat(fpath)
-        raw = _extract_de_signal(mat)
+        raw = _extract_de_signal(mat, preferred_id=Path(fname).stem)
 
         if normalize:
             raw = normalize_signal(raw)

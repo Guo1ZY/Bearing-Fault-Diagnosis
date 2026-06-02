@@ -154,8 +154,8 @@ python src/train.py --config configs/cwru.yaml --model convnext1d --exp cross_co
 
 ### Fault severity experiments
 ```bash
+python src/train.py --config configs/cwru_severity.yaml --model lmtfnet --exp cross_condition_D --severity 0.007
 python src/train.py --config configs/cwru_severity.yaml --model lmtfnet --exp cross_condition_D --severity 0.014
-python src/train.py --config configs/cwru_severity.yaml --model lmtfnet --exp cross_condition_D --severity 0.021
 ```
 
 ### Run full experiment suites
