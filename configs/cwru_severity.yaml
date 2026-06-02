@@ -1,0 +1,113 @@
+# CWRU Bearing Dataset — Severity-Level Configuration
+# For experiments comparing different fault diameters: 0.007", 0.014", 0.021"
+#
+# Usage:
+#   python src/train.py --config configs/cwru_severity.yaml --model lmtfnet \
+#       --severity 0.014 --exp cross_condition_D
+#
+# The 'severity' field selects which fault diameter files to use:
+#   - 0.007:  files 105-108, 118-121, 130-133
+#   - 0.014:  files 174-177, 185-188, 197-200
+#   - 0.021:  files 214-217, 225-228, 237-240
+# Normal files (97-100) are shared across all severities.
+
+data:
+  dataset: cwru
+  raw_dir: data/raw/cwru
+  processed_dir: data/processed/cwru
+  window_size: 1024
+  stride: 1024
+  guard_gap: 1
+  train_ratio: 0.70
+  val_ratio: 0.10
+  test_ratio: 0.20
+  normalize: true
+  num_classes: 4
+  sample_rate: 12000
+  severity: "0.007"       # Override with --severity flag: 0.007, 0.014, 0.021
+
+  all_conditions: [0, 1, 2, 3]
+
+  # Note: files list is auto-selected based on severity above.
+  # Manual override below if needed:
+  files: []
+
+experiments:
+  same_condition:
+    name: same_condition
+    train_conditions: [0, 1, 2, 3]
+    test_conditions: [0, 1, 2, 3]
+    use_cross_split: false
+    use_mmd: false
+
+  cross_condition_A:
+    name: cross_condition_A
+    train_conditions: [0]
+    test_conditions: [1]
+    use_cross_split: true
+    use_mmd: false
+
+  cross_condition_B:
+    name: cross_condition_B
+    train_conditions: [0]
+    test_conditions: [2]
+    use_cross_split: true
+    use_mmd: false
+
+  cross_condition_C:
+    name: cross_condition_C
+    train_conditions: [1]
+    test_conditions: [3]
+    use_cross_split: true
+    use_mmd: false
+
+  cross_condition_D:
+    name: cross_condition_D
+    train_conditions: [0, 1]
+    test_conditions: [2, 3]
+    use_cross_split: true
+    use_mmd: true
+
+  noise_robustness:
+    name: noise_robustness
+    train_conditions: [0, 1, 2, 3]
+    test_conditions: [0, 1, 2, 3]
+    use_cross_split: false
+    use_mmd: false
+    noise_snr_list: [10, 5, 0, -5]
+
+model:
+  input_length: 1024
+  fft_length: 512
+  time_channels: 32
+  time_kernels: [7, 15, 31]
+  freq_channels: 16
+  fusion_channels: 64
+  dropout: 0.3
+  num_classes: 4
+
+training:
+  seed: 42
+  epochs: 100
+  batch_size: 128
+  num_workers: 0       # Keep 0 for sandboxed/Windows runs; increase on unrestricted Linux
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  scheduler: cosine
+  patience: 20
+  lambda_center: 0.01
+  lambda_mmd: 0.1
+  center_lr: 0.05
+  train_noise_augment: true
+  train_noise_snr_min: 0
+  train_noise_snr_max: 20
+  balanced_sampling: true
+  min_conditions_per_batch: 2
+
+output:
+  results_dir: results/
+  log_dir: results/logs/
+  figure_dir: results/figures/
+  table_dir: results/tables/
+  save_best_model: true
+  save_last_model: true

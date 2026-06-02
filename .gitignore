@@ -1,0 +1,45 @@
+# Python/cache
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Raw and processed datasets
+data/raw/**/*.mat
+data/raw/**/*.zip
+data/processed/
+
+# Manuscripts and generated experiment outputs are kept locally only
+paper/
+results/
+
+# Training artifacts that are better archived separately
+results/checkpoints/
+results/features/
+src/results/
+*.pt
+*.pth
+
+# Generated LaTeX intermediates
+paper/*.aux
+paper/*.fdb_latexmk
+paper/*.fls
+paper/*.log
+paper/*.out
+paper/*.spl
+paper/submission_package/*.aux
+paper/submission_package/*.fdb_latexmk
+paper/submission_package/*.fls
+paper/submission_package/*.log
+paper/submission_package/*.out
+paper/submission_package/*.spl
+
+# OS/editor noise
+.DS_Store
+Thumbs.db
+.vscode/

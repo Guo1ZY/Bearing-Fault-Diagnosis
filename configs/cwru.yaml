@@ -1,0 +1,129 @@
+# CWRU Bearing Dataset Configuration
+
+data:
+  dataset: cwru
+  raw_dir: data/raw/cwru
+  processed_dir: data/processed/cwru
+  window_size: 1024
+  stride: 1024          # Non-overlapping windows (stride = window_size)
+  guard_gap: 1          # Guard gap in windows between train/val/test
+  train_ratio: 0.70
+  val_ratio: 0.10
+  test_ratio: 0.20
+  normalize: true       # Recording-level z-score normalization before slicing
+  num_classes: 4        # Normal, Inner Race, Ball, Outer Race
+  sample_rate: 12000    # 12 kHz drive end data
+
+  # CWRU load conditions (0=0hp, 1=1hp, 2=2hp, 3=3hp)
+  all_conditions: [0, 1, 2, 3]
+
+  # Files: [filename, label, condition]
+  # label: 0=Normal, 1=InnerRace, 2=Ball, 3=OuterRace
+  # condition: 0=0hp, 1=1hp, 2=2hp, 3=3hp
+  files:
+    - [97.mat,  0, 0]
+    - [98.mat,  0, 1]
+    - [99.mat,  0, 2]
+    - [100.mat, 0, 3]
+    - [105.mat, 1, 0]
+    - [106.mat, 1, 1]
+    - [107.mat, 1, 2]
+    - [108.mat, 1, 3]
+    - [118.mat, 2, 0]
+    - [119.mat, 2, 1]
+    - [120.mat, 2, 2]
+    - [121.mat, 2, 3]
+    - [130.mat, 3, 0]
+    - [131.mat, 3, 1]
+    - [132.mat, 3, 2]
+    - [133.mat, 3, 3]
+
+# Cross-condition experiment settings
+experiments:
+  same_condition:
+    name: same_condition
+    train_conditions: [0, 1, 2, 3]
+    test_conditions: [0, 1, 2, 3]
+    use_cross_split: false   # use leakage-free within-condition split
+    use_mmd: false
+
+  cross_condition_A:
+    name: cross_condition_A
+    train_conditions: [0]
+    test_conditions: [1]
+    use_cross_split: true
+    use_mmd: false           # only 1 source condition -> MMD disabled
+
+  cross_condition_B:
+    name: cross_condition_B
+    train_conditions: [0]
+    test_conditions: [2]
+    use_cross_split: true
+    use_mmd: false
+
+  cross_condition_C:
+    name: cross_condition_C
+    train_conditions: [1]
+    test_conditions: [3]
+    use_cross_split: true
+    use_mmd: false
+
+  cross_condition_D:
+    name: cross_condition_D
+    train_conditions: [0, 1]
+    test_conditions: [2, 3]
+    use_cross_split: true
+    use_mmd: true            # 2 source conditions -> MMD enabled
+
+  noise_robustness:
+    name: noise_robustness
+    train_conditions: [0, 1, 2, 3]
+    test_conditions: [0, 1, 2, 3]
+    use_cross_split: false
+    use_mmd: false
+    noise_snr_list: [10, 5, 0, -5]   # dB, added to test set only
+
+model:
+  input_length: 1024
+  fft_length: 512       # FFT magnitude spectrum length (positive freqs only)
+  # Time branch
+  time_channels: 32
+  time_kernels: [7, 15, 31]
+  # Freq branch
+  freq_channels: 16
+  # Fusion
+  fusion_channels: 64
+  # Classifier
+  dropout: 0.3
+  num_classes: 4
+
+training:
+  seed: 42
+  epochs: 100
+  batch_size: 128
+  num_workers: 0       # Keep 0 for sandboxed/Windows runs; increase on unrestricted Linux
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  scheduler: cosine      # cosine annealing
+  patience: 20           # early stopping patience
+  # Loss weights
+  lambda_center: 0.01
+  lambda_mmd: 0.1
+  center_lr: 0.05        # learning rate for center loss centers
+
+  # Noise augmentation during training (improves noise robustness)
+  train_noise_augment: true
+  train_noise_snr_min: 0       # dB, minimum SNR for augmentation
+  train_noise_snr_max: 20      # dB, maximum SNR for augmentation
+
+  # Condition-balanced sampler (required for MMD stability)
+  balanced_sampling: true
+  min_conditions_per_batch: 2
+
+output:
+  results_dir: results/
+  log_dir: results/logs/
+  figure_dir: results/figures/
+  table_dir: results/tables/
+  save_best_model: true
+  save_last_model: true
